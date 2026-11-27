@@ -5,6 +5,8 @@ import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -92,9 +94,8 @@ class TailscaleController extends Notifier<TailscaleViewState> {
         );
         return;
       }
-      if (state.phase == TailscalePhase.idle ||
-          state.phase == TailscalePhase.running ||
-          state.phase == TailscalePhase.error) {
+      if (state.phase != TailscalePhase.starting &&
+          state.phase != TailscalePhase.awaitingAuth) {
         state = state.copyWith(phase: TailscalePhase.idle, status: status);
       } else {
         state = state.copyWith(status: status);
@@ -114,6 +115,12 @@ class TailscaleController extends Notifier<TailscaleViewState> {
   /// exists in the config the Core runs before any login is attempted.
   Future<bool> applyConfig() async {
     state = state.copyWith(phase: TailscalePhase.applying, clearError: true);
+    // Drop the cached setup state first: the build reads the settings through
+    // it, and a cached one would hand the Core the config it already has.
+    final profileId = ref.read(currentProfileIdProvider);
+    if (profileId != null) {
+      ref.invalidate(setupStateProvider(profileId));
+    }
     final applied = await ref
         .read(setupActionProvider.notifier)
         .applyProfile(force: true);
@@ -124,6 +131,9 @@ class TailscaleController extends Notifier<TailscaleViewState> {
       );
       return false;
     }
+    // The apply is done whether or not the node turned up; the refresh below
+    // reports which, and a phase left at applying would read as a hang.
+    state = state.copyWith(phase: TailscalePhase.idle);
     await refresh();
     return true;
   }

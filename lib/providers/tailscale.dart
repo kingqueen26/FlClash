@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/tailscale.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The one place the Tailscale settings live: a JSON file beside the app's
 /// other state, so the profile build reads the same values the page shows.
@@ -14,7 +13,7 @@ final tailscaleSettingsProvider =
       TailscaleSettingsNotifier.new,
     );
 
-const _settingsFileName = 'tailscale_settings.json';
+const _settingsKey = 'tailscale.settings';
 
 /// Where tsnet keeps the node key and its registration; excluded from backup,
 /// because a restored copy collides with the node that wrote it.
@@ -27,21 +26,29 @@ class TailscaleSettingsNotifier extends Notifier<TailscaleSettings> {
     return TailscaleSettings.disabled;
   }
 
-  Future<File> _settingsFile() async {
-    return File(p.join(await appPath.homeDirPath, _settingsFileName));
+  /// The app's own preference store, not a file of ours: it is loaded once at
+  /// bootstrap, survives a reinstall of the same signature, and nothing sweeps
+  /// it the way the profile build sweeps its own directories.
+  Future<SharedPreferences?> _preferences() async {
+    try {
+      return await SharedPreferences.getInstance();
+    } catch (error) {
+      commonPrint.log('Unable to open preferences: $error');
+      return null;
+    }
   }
 
   Future<void> _restore() async {
+    final preferences = await _preferences();
+    final raw = preferences?.getString(_settingsKey);
+    if (raw == null || raw.isEmpty) {
+      return;
+    }
     try {
-      final file = await _settingsFile();
-      if (!await file.exists()) {
-        return;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        state = TailscaleSettings.fromJson(Map<String, Object?>.from(decoded));
       }
-      final decoded = jsonDecode(await file.readAsString());
-      if (decoded is! Map) {
-        return;
-      }
-      state = TailscaleSettings.fromJson(Map<String, Object?>.from(decoded));
     } catch (error) {
       commonPrint.log('Unable to read tailscale settings: $error');
     }
@@ -49,11 +56,7 @@ class TailscaleSettingsNotifier extends Notifier<TailscaleSettings> {
 
   Future<void> update(TailscaleSettings Function(TailscaleSettings) fn) async {
     state = fn(state);
-    try {
-      final file = await _settingsFile();
-      await file.writeAsStringAtomically(jsonEncode(state.toJson()));
-    } catch (error) {
-      commonPrint.log('Unable to save tailscale settings: $error');
-    }
+    final preferences = await _preferences();
+    await preferences?.setString(_settingsKey, jsonEncode(state.toJson()));
   }
 }

@@ -99,7 +99,11 @@ class _TailscalePageState extends ConsumerState<TailscalePage> {
         ListItem(
           leading: const GlyphIcon(AppGlyphs.account),
           title: Text(localizations.tailscaleSignIn),
-          subtitle: Text(localizations.tailscaleNotApplied),
+          subtitle: Text(
+            status == null
+                ? localizations.tailscaleNotApplied
+                : 'login.tailscale.com',
+          ),
           onTap: controller.signIn,
         ),
       if (status != null && status.started)
@@ -136,9 +140,8 @@ class _TailscalePageState extends ConsumerState<TailscalePage> {
           dialogTitle: localizations.tailscaleNodeName,
           value: settings.hostname,
           resetValue: TailscaleSettings.disabled.hostname,
-          onChanged: (value) => applySettings(
-            settings.copyWith(hostname: (value ?? '').trim()),
-          ),
+          onChanged: (value) =>
+              applySettings(settings.copyWith(hostname: (value ?? '').trim())),
         ),
         ListItem.toggle(
           leading: const GlyphIcon(AppGlyphs.rules),
@@ -222,8 +225,24 @@ class _TailscalePageState extends ConsumerState<TailscalePage> {
         last: true,
       ),
     ];
+    final busy =
+        state.phase == TailscalePhase.starting ||
+        state.phase == TailscalePhase.applying;
     return Scaffold(
       title: localizations.tailscale,
+      actions: [
+        AppBarActionButton(
+          data: IconButtonData(
+            glyph: state.status?.running == true
+                ? AppGlyphs.checkCircle
+                : AppGlyphs.vpn,
+            tooltip: localizations.tailscaleSignIn,
+            isLoading: busy,
+            onPressed: () =>
+                ref.read(tailscaleControllerProvider.notifier).signIn(),
+          ),
+        ),
+      ],
       body: PrismListView(
         itemCount: items.length,
         itemBuilder: (_, index) => items[index],
