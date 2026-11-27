@@ -1,0 +1,51 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  rebase:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout the fork
+        uses: actions/checkout@v4
+        with:
+          ref: feat/tailscale-native
+          submodules: recursive
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Rebase onto upstream/main
+        id: rebase
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/chen08209/FlClash.git
+          git fetch --tags upstream main
+          before="$(git rev-parse HEAD)"
+          upstream="$(git rev-parse upstream/main)"
+          if [ "$(git merge-base HEAD upstream/main)" = "$upstream" ]; then
+            echo "already on top of upstream/main ($upstream)"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A rebase that cannot run cleanly leaves the branch alone; the job
+          # fails so a human resolves the conflict and re-exports the patch.
+          git rebase upstream/main
+          git submodule update --init --recursive
+          git -C core/Clash.Meta apply --check patches/mihomo/0001-tailscale-export-status.patch
+          echo "rebased $before onto $upstream"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Push the rebased branch
+        if: steps.rebase.outputs.changed == 'true'
+        run: git push --force-with-lease origin feat/tailscale-native

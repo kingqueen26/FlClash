@@ -33,6 +33,18 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- url_launcher resolves a https VIEW intent and Chrome Custom Tabs for the
+         Tailscale login; Android 11+ hides both without a query declaration. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="androidx.browser.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".FlClashApplication"
         android:banner="@mipmap/ic_banner"

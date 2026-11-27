@@ -33,7 +33,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.follow.clash"
+        // A fork cannot carry the upstream signature, so it cannot be
+        // installed over the official build: a separate id lets both live
+        // side by side.
+        applicationId = "com.follow.clash.ts"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
