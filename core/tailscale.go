@@ -3,11 +3,13 @@ package core
 import (
 	"context"
 	"errors"
+	"reflect"
 	"sort"
 	"time"
 
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outbound"
+	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/tunnel"
 )
 
@@ -62,19 +64,40 @@ func toTailscaleProxyStatus(name string, status outbound.TailscaleStatus) Tailsc
 }
 
 // tailscaleOutbounds unwraps adapter.Proxy to the tailscale adapter itself; the
-// tunnel holds every outbound wrapped, the built-ins included.
+// tunnel holds every outbound wrapped, the built-ins included. AllProxies is the
+// live registry: Proxies is the legacy map that a config applied from a setup
+// call never fills.
 func tailscaleOutbounds() map[string]*outbound.Tailscale {
 	outbounds := make(map[string]*outbound.Tailscale)
-	for name, proxy := range tunnel.Proxies() {
-		wrapped, ok := proxy.(*adapter.Proxy)
-		if !ok {
-			continue
-		}
-		if tailscale, ok := wrapped.ProxyAdapter.(*outbound.Tailscale); ok {
+	for name, proxy := range tunnel.AllProxies() {
+		if tailscale := tailscaleOf(proxy); tailscale != nil {
 			outbounds[name] = tailscale
 		}
 	}
 	return outbounds
+}
+
+// tailscaleOf digs the adapter out of what the tunnel holds. mihomo wraps a
+// parsed adapter in an unexported autoCloseProxyAdapter whose exported
+// embedded field, named after its interface, is the one that answers here.
+func tailscaleOf(proxy constant.Proxy) *outbound.Tailscale {
+	adapterProxy, ok := proxy.(*adapter.Proxy)
+	if !ok {
+		return nil
+	}
+	if tailscale, ok := adapterProxy.ProxyAdapter.(*outbound.Tailscale); ok {
+		return tailscale
+	}
+	value := reflect.ValueOf(adapterProxy.ProxyAdapter)
+	if value.Kind() != reflect.Pointer || value.IsNil() {
+		return nil
+	}
+	field := value.Elem().FieldByName("ProxyAdapter")
+	if !field.IsValid() || !field.CanInterface() {
+		return nil
+	}
+	tailscale, _ := field.Interface().(*outbound.Tailscale)
+	return tailscale
 }
 
 func requireTailscaleOutbound(name string) (*outbound.Tailscale, error) {
