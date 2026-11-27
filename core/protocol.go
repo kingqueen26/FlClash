@@ -73,6 +73,12 @@ const (
 	probeOutboundIPMethod CoreMethod = "probe.outboundIp"
 	probeServicesMethod   CoreMethod = "probe.services"
 
+	// A tsnet node the config carries: its backend state, a login URL to open,
+	// and the registration it holds.
+	tailscaleStatusMethod CoreMethod = "tailscale.status"
+	tailscaleLoginMethod  CoreMethod = "tailscale.login"
+	tailscaleLogoutMethod CoreMethod = "tailscale.logout"
+
 	mitmCertificateMethod         CoreMethod = "mitm.certificate"
 	mitmGenerateCertificateMethod CoreMethod = "mitm.generateCertificate"
 	mitmValidateMethod            CoreMethod = "mitm.validate"
