@@ -13,4 +13,5 @@ export 'record_filter.dart';
 export 'references.dart';
 export 'rule_table.dart';
 export 'state.dart';
+export 'tailscale.dart';
 export 'tracker_speed_sampler.dart';

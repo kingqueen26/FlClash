@@ -392,6 +392,45 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  /// One named outbound, or every tsnet node the running config carries when
+  /// no name is given.
+  Future<List<TailscaleProxyStatus>> tailscaleStatus({String proxyName = ''}) {
+    return _query(
+      CoreMethod.tailscaleStatus,
+      _tailscaleStatuses,
+      arguments: {'proxy-name': proxyName},
+    );
+  }
+
+  /// Answers a node that is already registered as Running, or the control URL
+  /// the browser has to open; the Core holds the call while control issues it.
+  Future<List<TailscaleProxyStatus>> tailscaleLogin(String proxyName) {
+    return _query(
+      CoreMethod.tailscaleLogin,
+      _tailscaleStatuses,
+      arguments: {'proxy-name': proxyName},
+      timeout: const Duration(seconds: 40),
+    );
+  }
+
+  Future<List<TailscaleProxyStatus>> tailscaleLogout(String proxyName) {
+    return _query(
+      CoreMethod.tailscaleLogout,
+      _tailscaleStatuses,
+      arguments: {'proxy-name': proxyName},
+      timeout: const Duration(seconds: 25),
+    );
+  }
+
+  List<TailscaleProxyStatus> _tailscaleStatuses(Object data) {
+    final proxies = data is Map ? data['proxies'] : null;
+    return [
+      for (final proxy in proxies is List ? proxies : const [])
+        if (proxy is Map)
+          TailscaleProxyStatus.fromJson(Map<String, Object?>.from(proxy)),
+    ];
+  }
+
   Future<MitmCertificate?> getMitmCertificate() {
     return _find(CoreMethod.mitmCertificate, _model(MitmCertificate.fromJson));
   }
