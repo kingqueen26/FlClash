@@ -109,6 +109,25 @@ jobs:
       - name: Generate the code the repository does not commit
         run: dart run build_runner build --delete-conflicting-outputs
 
+      - name: Point Rust's bindgen at the NDK
+        run: |
+          # rquickjs-sys generates bindings with libclang; a host clang has no
+          # Android sysroot, so the NDK's own clang and resource dir go in.
+          tc="${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64"
+          res="$(ls -d "$tc"/lib/clang/* | head -1)"
+          # The build hook passes its own clang args, without the resource dir
+          # that holds stdbool.h and friends, so they are laid where its include
+          # path already looks. No-clobber: the sysroot's own headers win.
+          cp -rn "$res"/include/. "$tc"/sysroot/usr/include/
+          {
+            echo "CC_aarch64_linux_android=$tc/bin/aarch64-linux-android24-clang"
+            echo "AR_aarch64_linux_android=$tc/bin/llvm-ar"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$tc/bin/aarch64-linux-android24-clang"
+            echo "LIBCLANG_PATH=$tc/lib"
+            echo "CLANG_PATH=$tc/bin/clang"
+            echo "BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=--target=aarch64-linux-android24 --sysroot=$tc/sysroot -resource-dir=$res -I$tc/sysroot/usr/include -I$tc/sysroot/usr/include/aarch64-linux-android"
+          } >> "$GITHUB_ENV"
+
       - name: Build the arm64 release APK
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
