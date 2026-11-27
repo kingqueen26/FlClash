@@ -4161,4 +4161,50 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get tailscale => 'Tailscale';
+
+  @override
+  String get tailscaleBuiltin => '내장 Tailscale';
+
+  @override
+  String get tailscaleEnable => '내장 Tailscale 사용';
+
+  @override
+  String get tailscaleNodeName => '노드 이름';
+
+  @override
+  String get tailscaleAcceptRoutes => '서브넷 경로 허용';
+
+  @override
+  String get tailscaleControlUrl => '컨트롤 서버';
+
+  @override
+  String get tailscaleExitNode => '출구 노드';
+
+  @override
+  String get tailscaleSubnets => '홈 서브넷';
+
+  @override
+  String get tailscaleSignIn => '로그인';
+
+  @override
+  String get tailscaleSignOut => '로그아웃';
+
+  @override
+  String get tailscaleWaitingAuth => '인증 대기 중…';
+
+  @override
+  String get tailscaleNotApplied => '노드를 실행 중인 구성에 추가하려면 프로필을 적용하세요.';
+
+  @override
+  String get tailscaleStateDir => '상태 디렉터리';
+
+  @override
+  String get tailscaleOutboundOnly =>
+      '아웃바운드 전용: tailnet에는 연결되지만 다른 기기에서 이 휴대폰으로 접속할 수는 없습니다.';
+
+  @override
+  String get tailscaleAuthPage => '인증 페이지';
 }

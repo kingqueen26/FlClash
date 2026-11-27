@@ -4036,4 +4036,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get tailscale => 'Tailscale';
+
+  @override
+  String get tailscaleBuiltin => '内置 Tailscale';
+
+  @override
+  String get tailscaleEnable => '启用内置 Tailscale';
+
+  @override
+  String get tailscaleNodeName => '节点名称';
+
+  @override
+  String get tailscaleAcceptRoutes => '接受子网路由';
+
+  @override
+  String get tailscaleControlUrl => '控制服务器';
+
+  @override
+  String get tailscaleExitNode => '出口节点';
+
+  @override
+  String get tailscaleSubnets => '内网网段';
+
+  @override
+  String get tailscaleSignIn => '登录';
+
+  @override
+  String get tailscaleSignOut => '退出登录';
+
+  @override
+  String get tailscaleWaitingAuth => '等待授权中…';
+
+  @override
+  String get tailscaleNotApplied => '请先应用配置，把节点加入正在运行的配置。';
+
+  @override
+  String get tailscaleStateDir => '状态目录';
+
+  @override
+  String get tailscaleOutboundOnly => '仅出站：可访问你的 tailnet，但其他设备无法连入这台手机。';
+
+  @override
+  String get tailscaleAuthPage => '授权页面';
 }

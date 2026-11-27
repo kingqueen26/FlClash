@@ -1235,5 +1235,20 @@
   "selectHttpRequestHint": "Sa requête, sa réponse et ses temps s’affichent ici",
   "httpConditionShows": "Requêtes affichées : {count}",
   "httpConditionValuesIn": "{field} dans la liste",
-  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes."
+  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.",
+  "tailscale": "Tailscale",
+  "tailscaleBuiltin": "Tailscale intégré",
+  "tailscaleEnable": "Activer Tailscale intégré",
+  "tailscaleNodeName": "Nom du nœud",
+  "tailscaleAcceptRoutes": "Accepter les routes de sous-réseau",
+  "tailscaleControlUrl": "Serveur de contrôle",
+  "tailscaleExitNode": "Nœud de sortie",
+  "tailscaleSubnets": "Sous-réseaux locaux",
+  "tailscaleSignIn": "Se connecter",
+  "tailscaleSignOut": "Se déconnecter",
+  "tailscaleWaitingAuth": "En attente d'autorisation…",
+  "tailscaleNotApplied": "Appliquez le profil pour ajouter le nœud à la configuration active.",
+  "tailscaleStateDir": "Répertoire d'état",
+  "tailscaleOutboundOnly": "Sortie uniquement : il atteint votre tailnet, mais aucun appareil ne peut joindre ce téléphone.",
+  "tailscaleAuthPage": "Page d'autorisation"
 }

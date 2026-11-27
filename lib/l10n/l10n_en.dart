@@ -4288,4 +4288,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get tailscale => 'Tailscale';
+
+  @override
+  String get tailscaleBuiltin => 'Built-in Tailscale';
+
+  @override
+  String get tailscaleEnable => 'Enable built-in Tailscale';
+
+  @override
+  String get tailscaleNodeName => 'Node name';
+
+  @override
+  String get tailscaleAcceptRoutes => 'Accept subnet routes';
+
+  @override
+  String get tailscaleControlUrl => 'Control server';
+
+  @override
+  String get tailscaleExitNode => 'Exit node';
+
+  @override
+  String get tailscaleSubnets => 'Home subnets';
+
+  @override
+  String get tailscaleSignIn => 'Sign in';
+
+  @override
+  String get tailscaleSignOut => 'Sign out';
+
+  @override
+  String get tailscaleWaitingAuth => 'Waiting for authorization…';
+
+  @override
+  String get tailscaleNotApplied =>
+      'Apply the profile to add the node to the running config.';
+
+  @override
+  String get tailscaleStateDir => 'State directory';
+
+  @override
+  String get tailscaleOutboundOnly =>
+      'Outbound only: it reaches your tailnet, but no device can reach this phone.';
+
+  @override
+  String get tailscaleAuthPage => 'Authorization page';
 }

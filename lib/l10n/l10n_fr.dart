@@ -4338,4 +4338,51 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.';
+
+  @override
+  String get tailscale => 'Tailscale';
+
+  @override
+  String get tailscaleBuiltin => 'Tailscale intégré';
+
+  @override
+  String get tailscaleEnable => 'Activer Tailscale intégré';
+
+  @override
+  String get tailscaleNodeName => 'Nom du nœud';
+
+  @override
+  String get tailscaleAcceptRoutes => 'Accepter les routes de sous-réseau';
+
+  @override
+  String get tailscaleControlUrl => 'Serveur de contrôle';
+
+  @override
+  String get tailscaleExitNode => 'Nœud de sortie';
+
+  @override
+  String get tailscaleSubnets => 'Sous-réseaux locaux';
+
+  @override
+  String get tailscaleSignIn => 'Se connecter';
+
+  @override
+  String get tailscaleSignOut => 'Se déconnecter';
+
+  @override
+  String get tailscaleWaitingAuth => 'En attente d\'autorisation…';
+
+  @override
+  String get tailscaleNotApplied =>
+      'Appliquez le profil pour ajouter le nœud à la configuration active.';
+
+  @override
+  String get tailscaleStateDir => 'Répertoire d\'état';
+
+  @override
+  String get tailscaleOutboundOnly =>
+      'Sortie uniquement : il atteint votre tailnet, mais aucun appareil ne peut joindre ce téléphone.';
+
+  @override
+  String get tailscaleAuthPage => 'Page d\'autorisation';
 }

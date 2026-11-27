@@ -7529,6 +7529,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @tailscale.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale'**
+  String get tailscale;
+
+  /// No description provided for @tailscaleBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in Tailscale'**
+  String get tailscaleBuiltin;
+
+  /// No description provided for @tailscaleEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable built-in Tailscale'**
+  String get tailscaleEnable;
+
+  /// No description provided for @tailscaleNodeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Node name'**
+  String get tailscaleNodeName;
+
+  /// No description provided for @tailscaleAcceptRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept subnet routes'**
+  String get tailscaleAcceptRoutes;
+
+  /// No description provided for @tailscaleControlUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Control server'**
+  String get tailscaleControlUrl;
+
+  /// No description provided for @tailscaleExitNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit node'**
+  String get tailscaleExitNode;
+
+  /// No description provided for @tailscaleSubnets.
+  ///
+  /// In en, this message translates to:
+  /// **'Home subnets'**
+  String get tailscaleSubnets;
+
+  /// No description provided for @tailscaleSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get tailscaleSignIn;
+
+  /// No description provided for @tailscaleSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get tailscaleSignOut;
+
+  /// No description provided for @tailscaleWaitingAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for authorization…'**
+  String get tailscaleWaitingAuth;
+
+  /// No description provided for @tailscaleNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply the profile to add the node to the running config.'**
+  String get tailscaleNotApplied;
+
+  /// No description provided for @tailscaleStateDir.
+  ///
+  /// In en, this message translates to:
+  /// **'State directory'**
+  String get tailscaleStateDir;
+
+  /// No description provided for @tailscaleOutboundOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound only: it reaches your tailnet, but no device can reach this phone.'**
+  String get tailscaleOutboundOnly;
+
+  /// No description provided for @tailscaleAuthPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorization page'**
+  String get tailscaleAuthPage;
 }
 
 class _AppLocalizationsDelegate

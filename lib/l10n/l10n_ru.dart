@@ -4285,4 +4285,51 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get tailscale => 'Tailscale';
+
+  @override
+  String get tailscaleBuiltin => 'Встроенный Tailscale';
+
+  @override
+  String get tailscaleEnable => 'Включить встроенный Tailscale';
+
+  @override
+  String get tailscaleNodeName => 'Имя узла';
+
+  @override
+  String get tailscaleAcceptRoutes => 'Принимать маршруты подсетей';
+
+  @override
+  String get tailscaleControlUrl => 'Сервер управления';
+
+  @override
+  String get tailscaleExitNode => 'Выходной узел';
+
+  @override
+  String get tailscaleSubnets => 'Домашние подсети';
+
+  @override
+  String get tailscaleSignIn => 'Войти';
+
+  @override
+  String get tailscaleSignOut => 'Выйти';
+
+  @override
+  String get tailscaleWaitingAuth => 'Ожидание авторизации…';
+
+  @override
+  String get tailscaleNotApplied =>
+      'Примените профиль, чтобы добавить узел в текущую конфигурацию.';
+
+  @override
+  String get tailscaleStateDir => 'Каталог состояния';
+
+  @override
+  String get tailscaleOutboundOnly =>
+      'Только исходящие: узел достигает вашего tailnet, но ни одно устройство не может подключиться к этому телефону.';
+
+  @override
+  String get tailscaleAuthPage => 'Страница авторизации';
 }

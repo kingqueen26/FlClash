@@ -1235,5 +1235,20 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "tailscale": "Tailscale",
+  "tailscaleBuiltin": "Tailscale integrado",
+  "tailscaleEnable": "Activar Tailscale integrado",
+  "tailscaleNodeName": "Nombre del nodo",
+  "tailscaleAcceptRoutes": "Aceptar rutas de subred",
+  "tailscaleControlUrl": "Servidor de control",
+  "tailscaleExitNode": "Nodo de salida",
+  "tailscaleSubnets": "Subredes locales",
+  "tailscaleSignIn": "Iniciar sesión",
+  "tailscaleSignOut": "Cerrar sesión",
+  "tailscaleWaitingAuth": "Esperando autorización…",
+  "tailscaleNotApplied": "Aplica el perfil para añadir el nodo a la configuración en uso.",
+  "tailscaleStateDir": "Directorio de estado",
+  "tailscaleOutboundOnly": "Solo salida: llega a tu tailnet, pero ningún dispositivo puede llegar a este teléfono.",
+  "tailscaleAuthPage": "Página de autorización"
 }

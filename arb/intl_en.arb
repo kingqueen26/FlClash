@@ -1421,5 +1421,20 @@
       }
     }
   },
-  "httpConditionTip": "Conditions on one field match any of them, on different fields all."
+  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "tailscale": "Tailscale",
+  "tailscaleBuiltin": "Built-in Tailscale",
+  "tailscaleEnable": "Enable built-in Tailscale",
+  "tailscaleNodeName": "Node name",
+  "tailscaleAcceptRoutes": "Accept subnet routes",
+  "tailscaleControlUrl": "Control server",
+  "tailscaleExitNode": "Exit node",
+  "tailscaleSubnets": "Home subnets",
+  "tailscaleSignIn": "Sign in",
+  "tailscaleSignOut": "Sign out",
+  "tailscaleWaitingAuth": "Waiting for authorization…",
+  "tailscaleNotApplied": "Apply the profile to add the node to the running config.",
+  "tailscaleStateDir": "State directory",
+  "tailscaleOutboundOnly": "Outbound only: it reaches your tailnet, but no device can reach this phone.",
+  "tailscaleAuthPage": "Authorization page"
 }

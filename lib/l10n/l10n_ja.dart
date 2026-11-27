@@ -4083,4 +4083,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get tailscale => 'Tailscale';
+
+  @override
+  String get tailscaleBuiltin => '内蔵 Tailscale';
+
+  @override
+  String get tailscaleEnable => '内蔵 Tailscale を有効化';
+
+  @override
+  String get tailscaleNodeName => 'ノード名';
+
+  @override
+  String get tailscaleAcceptRoutes => 'サブネットルートを受け入れる';
+
+  @override
+  String get tailscaleControlUrl => 'コントロールサーバー';
+
+  @override
+  String get tailscaleExitNode => '出口ノード';
+
+  @override
+  String get tailscaleSubnets => '自宅サブネット';
+
+  @override
+  String get tailscaleSignIn => 'サインイン';
+
+  @override
+  String get tailscaleSignOut => 'サインアウト';
+
+  @override
+  String get tailscaleWaitingAuth => '認証を待っています…';
+
+  @override
+  String get tailscaleNotApplied => 'ノードを実行中の設定に追加するにはプロファイルを適用してください。';
+
+  @override
+  String get tailscaleStateDir => '状態ディレクトリ';
+
+  @override
+  String get tailscaleOutboundOnly =>
+      'アウトバウンド専用：tailnet へは接続できますが、他の端末からこの端末へは接続できません。';
+
+  @override
+  String get tailscaleAuthPage => '認証ページ';
 }

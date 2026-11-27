@@ -1235,5 +1235,20 @@
   "selectHttpRequestHint": "요청, 응답, 소요 시간이 여기에 표시됩니다",
   "httpConditionShows": "요청 {count}개로 좁혀집니다",
   "httpConditionValuesIn": "현재 요청의 {field}",
-  "httpConditionTip": "같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다."
+  "httpConditionTip": "같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.",
+  "tailscale": "Tailscale",
+  "tailscaleBuiltin": "내장 Tailscale",
+  "tailscaleEnable": "내장 Tailscale 사용",
+  "tailscaleNodeName": "노드 이름",
+  "tailscaleAcceptRoutes": "서브넷 경로 허용",
+  "tailscaleControlUrl": "컨트롤 서버",
+  "tailscaleExitNode": "출구 노드",
+  "tailscaleSubnets": "홈 서브넷",
+  "tailscaleSignIn": "로그인",
+  "tailscaleSignOut": "로그아웃",
+  "tailscaleWaitingAuth": "인증 대기 중…",
+  "tailscaleNotApplied": "노드를 실행 중인 구성에 추가하려면 프로필을 적용하세요.",
+  "tailscaleStateDir": "상태 디렉터리",
+  "tailscaleOutboundOnly": "아웃바운드 전용: tailnet에는 연결되지만 다른 기기에서 이 휴대폰으로 접속할 수는 없습니다.",
+  "tailscaleAuthPage": "인증 페이지"
 }

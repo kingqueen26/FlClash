@@ -1235,5 +1235,20 @@
   "selectHttpRequestHint": "リクエスト、レスポンス、所要時間がここに表示されます",
   "httpConditionShows": "{count} 件のリクエストに絞り込みます",
   "httpConditionValuesIn": "現在のリクエストの{field}",
-  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。"
+  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。",
+  "tailscale": "Tailscale",
+  "tailscaleBuiltin": "内蔵 Tailscale",
+  "tailscaleEnable": "内蔵 Tailscale を有効化",
+  "tailscaleNodeName": "ノード名",
+  "tailscaleAcceptRoutes": "サブネットルートを受け入れる",
+  "tailscaleControlUrl": "コントロールサーバー",
+  "tailscaleExitNode": "出口ノード",
+  "tailscaleSubnets": "自宅サブネット",
+  "tailscaleSignIn": "サインイン",
+  "tailscaleSignOut": "サインアウト",
+  "tailscaleWaitingAuth": "認証を待っています…",
+  "tailscaleNotApplied": "ノードを実行中の設定に追加するにはプロファイルを適用してください。",
+  "tailscaleStateDir": "状態ディレクトリ",
+  "tailscaleOutboundOnly": "アウトバウンド専用：tailnet へは接続できますが、他の端末からこの端末へは接続できません。",
+  "tailscaleAuthPage": "認証ページ"
 }

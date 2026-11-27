@@ -1235,5 +1235,20 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "tailscale": "Tailscale",
+  "tailscaleBuiltin": "Встроенный Tailscale",
+  "tailscaleEnable": "Включить встроенный Tailscale",
+  "tailscaleNodeName": "Имя узла",
+  "tailscaleAcceptRoutes": "Принимать маршруты подсетей",
+  "tailscaleControlUrl": "Сервер управления",
+  "tailscaleExitNode": "Выходной узел",
+  "tailscaleSubnets": "Домашние подсети",
+  "tailscaleSignIn": "Войти",
+  "tailscaleSignOut": "Выйти",
+  "tailscaleWaitingAuth": "Ожидание авторизации…",
+  "tailscaleNotApplied": "Примените профиль, чтобы добавить узел в текущую конфигурацию.",
+  "tailscaleStateDir": "Каталог состояния",
+  "tailscaleOutboundOnly": "Только исходящие: узел достигает вашего tailnet, но ни одно устройство не может подключиться к этому телефону.",
+  "tailscaleAuthPage": "Страница авторизации"
 }
