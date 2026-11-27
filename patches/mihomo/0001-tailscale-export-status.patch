@@ -1,8 +1,49 @@
 diff --git a/adapter/outbound/tailscale.go b/adapter/outbound/tailscale.go
-index 2d487da..1967cb0 100644
+index 2d487da..ed0635f 100644
 --- a/adapter/outbound/tailscale.go
 +++ b/adapter/outbound/tailscale.go
-@@ -464,6 +464,167 @@ func (t *Tailscale) IsL3Protocol(metadata *C.Metadata) bool {
+@@ -9,6 +9,7 @@ import (
+ 	"net"
+ 	"net/netip"
+ 	"runtime"
++	"strconv"
+ 	"strings"
+ 	"sync"
+ 	"time"
+@@ -372,8 +373,19 @@ func (t *Tailscale) DialContext(ctx context.Context, metadata *C.Metadata) (_ C.
+ 		}
+ 		return tcpConn, nil
+ 	})))
++	// A host that matched an IP rule already has its address resolved; handing
++	// the name back to tsnet's resolver would ask a resolver the tailnet only
++	// populates when it pushes DNS settings, and answer SERVFAIL when it does
++	// not. The resolved address is the one the rule matched on, so dial it.
++	address := metadata.RemoteAddress()
++	if metadata.DstIP.IsValid() {
++		address = net.JoinHostPort(
++			metadata.DstIP.Unmap().String(),
++			strconv.Itoa(int(metadata.DstPort)),
++		)
++	}
+ 	var conn net.Conn
+-	conn, err = dialer.NewDialer(options...).DialContext(ctx, "tcp", metadata.RemoteAddress())
++	conn, err = dialer.NewDialer(options...).DialContext(ctx, "tcp", address)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -406,6 +418,11 @@ func (t *Tailscale) ListenPacketContext(ctx context.Context, metadata *C.Metadat
+ }
+ 
+ func (t *Tailscale) ResolveUDP(ctx context.Context, metadata *C.Metadata) error {
++	// Same reason as the TCP path: a destination the rules already pinned is
++	// not something tsnet should resolve a second time.
++	if metadata.DstIP.IsValid() {
++		return nil
++	}
+ 	if metadata.Host != "" {
+ 		ip, err := resolveIPWithResolver(ctx, metadata.Host, t.prefer, t.dnsResolver)
+ 		if err != nil {
+@@ -464,6 +481,167 @@ func (t *Tailscale) IsL3Protocol(metadata *C.Metadata) bool {
  	return true
  }
  

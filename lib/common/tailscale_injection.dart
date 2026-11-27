@@ -7,8 +7,11 @@ import 'package:fl_clash/models/tailscale.dart';
 /// to the tailnet and never to the network the phone is standing on.
 const _tailscaleCidr = '100.64.0.0/10';
 
-/// MagicDNS answers inside the node, not at the resolver the profile names.
-const _magicDnsResolver = '100.100.100.100';
+/// MagicDNS is answered by the node itself, so the resolver is the outbound
+/// rather than an address: mihomo turns `tailscale://<name>` into a query
+/// through the node's local client, which is the only resolver that knows the
+/// tailnet's names when control pushes no DNS configuration.
+const _magicDnsResolver = 'tailscale://$tailscaleBuiltinProxyName';
 
 /// Writes the built-in tsnet node into a profile on its way to the Core.
 ///
