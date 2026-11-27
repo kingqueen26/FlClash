@@ -21,7 +21,6 @@ void injectTailscaleConfig(
     return;
   }
   final name = injection.proxyName;
-  final proxies = rawConfig['proxies'];
   final node = <String, dynamic>{
     'name': name,
     'type': 'tailscale',
@@ -34,6 +33,11 @@ void injectTailscaleConfig(
     if (injection.controlUrl.isNotEmpty) 'control-url': injection.controlUrl,
     if (injection.exitNode.isNotEmpty) 'exit-node': injection.exitNode,
   };
+  // The Core copies the profile's own `proxies` over the overlay this build
+  // writes, and a rule naming a missing proxy fails the whole config, so the
+  // Core merges the two lists by name instead: a profile's entry wins, the
+  // node the app adds survives.
+  final proxies = rawConfig['proxies'];
   rawConfig['proxies'] = <dynamic>[
     for (final proxy in proxies is List ? proxies : const <Object?>[])
       if (proxy is! Map || proxy['name'] != name) proxy,

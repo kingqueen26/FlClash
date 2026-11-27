@@ -141,10 +141,19 @@ func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The host's own build can name proxies a profile never carries: the
+	// built-in tsnet node rides here, and the rules the same build wrote in
+	// front of the profile's name it. A profile's list still wins on a name it
+	// defines, but it must not erase the host's additions - rules are checked
+	// against this list, and a missing name fails the whole config.
+	overlayProxies := mappingValue(root, "proxies")
 	for _, key := range profileBaseSections {
 		if value := mappingValue(profile, key); value != nil {
 			setMappingValue(root, key, value)
 		}
+	}
+	if merged := mergeProxies(mappingValue(root, "proxies"), overlayProxies); merged != nil {
+		setMappingValue(root, "proxies", merged)
 	}
 	rules, err := appendRules(mappingValue(root, "rules"), mappingValue(profile, "rules"))
 	if err != nil {
@@ -216,6 +225,50 @@ func setMappingValue(mapping *yaml.Node, key string, value *yaml.Node) {
 		&yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: key},
 		value,
 	)
+}
+
+// mergeProxies keeps the profile's entries in order and appends the overlay's
+// ones whose name the profile does not define. Only names matter: an entry the
+// profile carries stays exactly as the profile wrote it.
+func mergeProxies(base, added *yaml.Node) *yaml.Node {
+	base, added = resolveAlias(base), resolveAlias(added)
+	if added == nil || added.Kind != yaml.SequenceNode || len(added.Content) == 0 {
+		return nil
+	}
+	if base == nil || base.Kind != yaml.SequenceNode {
+		return nil
+	}
+	taken := make(map[string]struct{}, len(base.Content))
+	for _, item := range base.Content {
+		if name := proxyNameOf(item); name != "" {
+			taken[name] = struct{}{}
+		}
+	}
+	merged := yaml.Node{Kind: base.Kind, Tag: base.Tag, Style: base.Style}
+	merged.Content = append(merged.Content, base.Content...)
+	for _, item := range added.Content {
+		name := proxyNameOf(item)
+		if name == "" {
+			continue
+		}
+		if _, exists := taken[name]; exists {
+			continue
+		}
+		taken[name] = struct{}{}
+		merged.Content = append(merged.Content, item)
+	}
+	return &merged
+}
+
+func proxyNameOf(node *yaml.Node) string {
+	node = resolveAlias(node)
+	if node == nil || node.Kind != yaml.MappingNode {
+		return ""
+	}
+	if name := mappingValue(node, "name"); name != nil && name.Kind == yaml.ScalarNode {
+		return name.Value
+	}
+	return ""
 }
 
 // The overlay's rules are the ones the host adds in front of the profile's.
