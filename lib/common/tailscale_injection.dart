@@ -44,11 +44,22 @@ void injectTailscaleConfig(
     node,
   ];
 
+  // A prefix from a peer can be v6, and the Core rejects `IP-CIDR` holding one,
+  // so each prefix picks the rule type that can carry it. A default route is
+  // dropped: an exit node is opted into through the setting, not by a rule.
+  String? ruleFor(String raw) {
+    final cidr = raw.trim();
+    if (cidr.isEmpty || cidr == '0.0.0.0/0' || cidr == '::/0') {
+      return null;
+    }
+    final type = cidr.contains(':') ? 'IP-CIDR6' : 'IP-CIDR';
+    return '$type,$cidr,$name,no-resolve';
+  }
+
   final injectedRules = <String>[
     'IP-CIDR,$_tailscaleCidr,$name,no-resolve',
     'DOMAIN-SUFFIX,ts.net,$name',
-    for (final cidr in injection.customCidrs)
-      if (cidr.trim().isNotEmpty) 'IP-CIDR,${cidr.trim()},$name,no-resolve',
+    for (final cidr in injection.customCidrs) ?ruleFor(cidr),
   ];
   final rules = rawConfig['rules'];
   final existing = <String>[
