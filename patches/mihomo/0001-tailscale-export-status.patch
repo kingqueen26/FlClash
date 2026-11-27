@@ -1,0 +1,126 @@
+diff --git a/adapter/outbound/tailscale.go b/adapter/outbound/tailscale.go
+index 2d487da..44ba528 100644
+--- a/adapter/outbound/tailscale.go
++++ b/adapter/outbound/tailscale.go
+@@ -464,6 +464,121 @@ func (t *Tailscale) IsL3Protocol(metadata *C.Metadata) bool {
+ 	return true
+ }
+ 
++// TailscaleStatus is the read-only snapshot a host UI shows: the backend state
++// that decides whether a login is pending, the URL control handed out, and the
++// addresses the node owns once it is up. It carries nothing the dial path reads.
++type TailscaleStatus struct {
++	BackendState string   `json:"backend-state"`
++	AuthURL      string   `json:"auth-url,omitempty"`
++	TailscaleIPs []string `json:"tailscale-ips,omitempty"`
++	Hostname     string   `json:"hostname"`
++	DNSName      string   `json:"dns-name,omitempty"`
++	SelfOnline   bool     `json:"self-online"`
++	Running      bool     `json:"running"`
++	Started      bool     `json:"started"`
++	ControlURL   string   `json:"control-url,omitempty"`
++	Health       []string `json:"health,omitempty"`
++	LastError    string   `json:"last-error,omitempty"`
++}
++
++// GetStatus answers the backend state without starting tsnet: a host that only
++// paints a card must not bring up a tunnel the user never asked for.
++func (t *Tailscale) GetStatus(ctx context.Context) TailscaleStatus {
++	status := TailscaleStatus{
++		BackendState: "Stopped",
++		Hostname:     t.option.Hostname,
++		ControlURL:   t.option.ControlURL,
++	}
++	if !t.serverStarted {
++		return status
++	}
++	status.Started = true
++	lc, err := t.server.LocalClient()
++	if err != nil {
++		status.BackendState = "Error"
++		status.LastError = err.Error()
++		return status
++	}
++	queryCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
++	defer cancel()
++	backendStatus, err := lc.Status(queryCtx)
++	if err != nil {
++		status.BackendState = "Error"
++		status.LastError = err.Error()
++		return status
++	}
++	status.BackendState = backendStatus.BackendState
++	status.AuthURL = backendStatus.AuthURL
++	status.Running = backendStatus.BackendState == ipn.Running.String()
++	status.Health = backendStatus.Health
++	for _, addr := range backendStatus.TailscaleIPs {
++		status.TailscaleIPs = append(status.TailscaleIPs, addr.String())
++	}
++	if self := backendStatus.Self; self != nil {
++		if self.HostName != "" {
++			status.Hostname = self.HostName
++		}
++		status.DNSName = strings.TrimSuffix(self.DNSName, ".")
++		status.SelfOnline = self.Online
++	}
++	if len(status.TailscaleIPs) == 0 {
++		if v4, v6 := t.server.TailscaleIPs(); v4.IsValid() {
++			status.TailscaleIPs = append(status.TailscaleIPs, v4.String())
++			if v6.IsValid() {
++				status.TailscaleIPs = append(status.TailscaleIPs, v6.String())
++			}
++		}
++	}
++	return status
++}
++
++// StartInteractiveLogin brings tsnet up ahead of the first dial and asks the
++// backend for a login URL, then waits for control to hand one out. A node that
++// already holds a registration answers Running at once and needs no browser.
++func (t *Tailscale) StartInteractiveLogin(ctx context.Context) (TailscaleStatus, error) {
++	if startErr := t.start(); startErr != nil && !t.serverStarted {
++		return t.GetStatus(ctx), startErr
++	}
++	lc, err := t.server.LocalClient()
++	if err != nil {
++		return t.GetStatus(ctx), err
++	}
++	if status := t.GetStatus(ctx); status.Running {
++		return status, nil
++	}
++	if err := lc.StartLoginInteractive(ctx); err != nil {
++		log.Warnln("[Tailscale](%s) StartLoginInteractive failed: %v", t.Name(), err)
++	}
++	deadline := time.Now().Add(20 * time.Second)
++	for {
++		status := t.GetStatus(ctx)
++		if status.AuthURL != "" || status.Running {
++			return status, nil
++		}
++		if time.Now().After(deadline) {
++			return status, errors.New("tailscale: control handed out no login url")
++		}
++		select {
++		case <-ctx.Done():
++			return status, ctx.Err()
++		case <-time.After(300 * time.Millisecond):
++		}
++	}
++}
++
++// Logout drops the node registration; the next login needs a fresh browser
++// round-trip and control issues a new node key.
++func (t *Tailscale) Logout(ctx context.Context) error {
++	if !t.serverStarted || t.server == nil {
++		return nil
++	}
++	lc, err := t.server.LocalClient()
++	if err != nil {
++		return err
++	}
++	return lc.Logout(ctx)
++}
++
+ func (t *Tailscale) Close() error {
+ 	t.cancel()
+ 	if t.unregisterDNSResolver != nil {
