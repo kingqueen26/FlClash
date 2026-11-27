@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/tailscale.dart';
 
 /// The prefix a Tailscale address space occupies; every address in it belongs
@@ -18,6 +21,10 @@ void injectTailscaleConfig(
   TailscaleInjection injection,
 ) {
   if (!injection.enabled || injection.stateDir.isEmpty) {
+    commonPrint.log(
+      '[tailscale-inject] skipped enabled=${injection.enabled} '
+      'stateDir="${injection.stateDir}"',
+    );
     return;
   }
   final name = injection.proxyName;
@@ -79,6 +86,9 @@ void injectTailscaleConfig(
   final policy = dns['nameserver-policy'] is Map
       ? Map<String, dynamic>.from(dns['nameserver-policy'] as Map)
       : <String, dynamic>{};
+  commonPrint.log(
+    '[tailscale-inject] node=${jsonEncode(node)} rules=${jsonEncode(injectedRules)}',
+  );
   policy['+.ts.net'] = _magicDnsResolver;
   dns['nameserver-policy'] = policy;
   rawConfig['dns'] = dns;
