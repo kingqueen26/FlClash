@@ -106,6 +106,9 @@ ProfileOverrides profileOverrides(Ref ref, int? profileId) {
 @riverpod
 Future<SetupState> setupState(Ref ref, int? profileId) async {
   final profile = ref.watch(profileProvider(profileId));
+  // The built-in tsnet node is written into every build, so a change to its
+  // settings has to drop the setup state these settings were read into.
+  ref.watch(tailscaleSettingsProvider);
   final scriptId = profile?.scriptId;
   final profileLastUpdateDate = profile?.lastUpdateDate?.millisecondsSinceEpoch;
   final profileType = profile?.type ?? ProfileType.file;

@@ -7,6 +7,7 @@ import 'clash_config.dart';
 import 'common.dart';
 import 'core.dart';
 import 'profile.dart';
+import 'tailscale.dart';
 
 part 'generated/state.freezed.dart';
 part 'generated/state.g.dart';
@@ -220,6 +221,10 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     String? defaultExitTarget,
     @Default(false) bool safeMode,
     @Default([]) List<MitmModuleSource> mitmModules,
+
+    /// The built-in tsnet node this build writes into the profile, if the user
+    /// turned it on.
+    @Default(TailscaleInjection.disabled) TailscaleInjection tailscale,
   }) = _MakeRealProfileState;
 }
 

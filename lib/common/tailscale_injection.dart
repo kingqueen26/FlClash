@@ -1,0 +1,70 @@
+import 'package:fl_clash/models/tailscale.dart';
+
+/// The prefix a Tailscale address space occupies; every address in it belongs
+/// to the tailnet and never to the network the phone is standing on.
+const _tailscaleCidr = '100.64.0.0/10';
+
+/// MagicDNS answers inside the node, not at the resolver the profile names.
+const _magicDnsResolver = '100.100.100.100';
+
+/// Writes the built-in tsnet node into a profile on its way to the Core.
+///
+/// A subscription cannot carry it: the node's state directory is a path only
+/// this app knows, and its rules have to stand above the subscription's own.
+/// The write is idempotent — a rebuild replaces the node it wrote last time,
+/// so switching the feature off and on again leaves one node, not two.
+void injectTailscaleConfig(
+  Map<dynamic, dynamic> rawConfig,
+  TailscaleInjection injection,
+) {
+  if (!injection.enabled || injection.stateDir.isEmpty) {
+    return;
+  }
+  final name = injection.proxyName;
+  final proxies = rawConfig['proxies'];
+  final node = <String, dynamic>{
+    'name': name,
+    'type': 'tailscale',
+    'hostname': injection.hostname,
+    'state-dir': injection.stateDir,
+    'udp': true,
+    'accept-routes': injection.acceptRoutes,
+    // No auth-key: the login is interactive, and a key would outlive the
+    // account it was cut from.
+    if (injection.controlUrl.isNotEmpty) 'control-url': injection.controlUrl,
+    if (injection.exitNode.isNotEmpty) 'exit-node': injection.exitNode,
+  };
+  rawConfig['proxies'] = <dynamic>[
+    for (final proxy in proxies is List ? proxies : const <Object?>[])
+      if (proxy is! Map || proxy['name'] != name) proxy,
+    node,
+  ];
+
+  final injectedRules = <String>[
+    'IP-CIDR,$_tailscaleCidr,$name,no-resolve',
+    'DOMAIN-SUFFIX,ts.net,$name',
+    for (final cidr in injection.customCidrs)
+      if (cidr.trim().isNotEmpty) 'IP-CIDR,${cidr.trim()},$name,no-resolve',
+  ];
+  final rules = rawConfig['rules'];
+  final existing = <String>[
+    if (rules is List)
+      for (final rule in rules)
+        if (rule != null) '$rule',
+  ];
+  rawConfig['rules'] = <String>[
+    for (final rule in injectedRules)
+      if (!existing.contains(rule)) rule,
+    ...existing,
+  ];
+
+  final dns = rawConfig['dns'] is Map
+      ? Map<String, dynamic>.from(rawConfig['dns'] as Map)
+      : <String, dynamic>{};
+  final policy = dns['nameserver-policy'] is Map
+      ? Map<String, dynamic>.from(dns['nameserver-policy'] as Map)
+      : <String, dynamic>{};
+  policy['+.ts.net'] = _magicDnsResolver;
+  dns['nameserver-policy'] = policy;
+  rawConfig['dns'] = dns;
+}

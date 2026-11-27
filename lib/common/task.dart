@@ -429,6 +429,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
           ),
         );
   rawConfig['rules'] = [...mitmRules, ...rules];
+  injectTailscaleConfig(rawConfig, data.tailscale);
   final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
   return (yaml: yaml, md5: yaml.toMd5(), counts: configCountsOf(rawConfig));
 }

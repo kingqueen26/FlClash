@@ -619,6 +619,7 @@ class SetupAction extends _$SetupAction {
       proxyGroups: proxyGroups,
       rules: rules,
     );
+    final tailscaleSettings = ref.read(tailscaleSettingsProvider);
     final res = await makeRealProfileTask(
       MakeRealProfileState(
         rules: rules,
@@ -648,6 +649,13 @@ class SetupAction extends _$SetupAction {
             : lastMatchTarget(profileBase.base.matchRules),
         safeMode: ref.read(safeModeProvider),
         mitmModules: setupState.mitmModules,
+        tailscale: TailscaleInjection.of(
+          tailscaleSettings,
+          stateDir: join(
+            await appPath.homeDirPath,
+            tailscaleStateDirectoryName,
+          ),
+        ),
       ),
     );
     if (profileBase == null) {
