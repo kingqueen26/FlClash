@@ -42,7 +42,7 @@ jobs:
           # fails so a human resolves the conflict and re-exports the patch.
           git rebase upstream/main
           git submodule update --init --recursive
-          git -C core/Clash.Meta apply --check patches/mihomo/0001-tailscale-export-status.patch
+          git -C core/Clash.Meta apply --check "$GITHUB_WORKSPACE/patches/mihomo/0001-tailscale-export-status.patch"
           echo "rebased $before onto $upstream"
           echo "changed=true" >> "$GITHUB_OUTPUT"
 

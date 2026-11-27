@@ -39,9 +39,9 @@ jobs:
       - name: Apply the Mihomo Tailscale patch
         run: |
           patch=patches/mihomo/0001-tailscale-export-status.patch
-          git -C core/Clash.Meta apply --check "$patch" ||
+          git -C core/Clash.Meta apply --check "$GITHUB_WORKSPACE/$patch" ||
             { echo "::error file=$patch::the patch no longer applies to the pinned Mihomo commit"; exit 1; }
-          git -C core/Clash.Meta apply "$patch"
+          git -C core/Clash.Meta apply "$GITHUB_WORKSPACE/$patch"
 
       - name: Setup Go
         uses: actions/setup-go@v5
