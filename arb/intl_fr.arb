@@ -1250,5 +1250,13 @@
   "tailscaleNotApplied": "Appliquez le profil pour ajouter le nœud à la configuration active.",
   "tailscaleStateDir": "Répertoire d'état",
   "tailscaleOutboundOnly": "Sortie uniquement : il atteint votre tailnet, mais aucun appareil ne peut joindre ce téléphone.",
-  "tailscaleAuthPage": "Page d'autorisation"
+  "tailscaleAuthPage": "Page d'autorisation",
+  "tailscaleTailnet": "Tailnet",
+  "tailscaleRoutes": "Routes",
+  "@tailscaleTailnet": {
+    "description": "The tailnet this node joined, as a settings row title"
+  },
+  "@tailscaleRoutes": {
+    "description": "Subnet routes the node can use, as a settings row title"
+  }
 }

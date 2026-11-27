@@ -4,6 +4,53 @@ import 'package:flutter/foundation.dart';
 /// neither shadow it nor be shadowed by it.
 const tailscaleBuiltinProxyName = 'TAILSCALE_BUILTIN';
 
+/// One other node in the tailnet, reduced to what decides reachability.
+class TailscalePeer {
+  const TailscalePeer({
+    required this.name,
+    this.ip = '',
+    this.online = false,
+    this.exit = false,
+    this.routes = const [],
+  });
+
+  final String name;
+  final String ip;
+  final bool online;
+  final bool exit;
+
+  /// The subnets this peer serves; a subnet router is what makes a LAN address
+  /// reachable from outside it.
+  final List<String> routes;
+
+  static TailscalePeer fromJson(Map<String, Object?> json) {
+    return TailscalePeer(
+      name: json['name'] as String? ?? '',
+      ip: json['ip'] as String? ?? '',
+      online: json['online'] as bool? ?? false,
+      exit: json['exit'] as bool? ?? false,
+      routes: [
+        for (final route
+            in json['routes'] is List ? json['routes'] as List : const [])
+          if (route != null) '$route',
+      ],
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TailscalePeer &&
+      other.name == name &&
+      other.ip == ip &&
+      other.online == online &&
+      other.exit == exit &&
+      listEquals(other.routes, routes);
+
+  @override
+  int get hashCode =>
+      Object.hash(name, ip, online, exit, Object.hashAll(routes));
+}
+
 /// What the Core answers for one `type: tailscale` outbound.
 class TailscaleProxyStatus {
   const TailscaleProxyStatus({
@@ -19,6 +66,10 @@ class TailscaleProxyStatus {
     this.controlUrl = '',
     this.health = const [],
     this.lastError = '',
+    this.tailnetName = '',
+    this.magicDnsSuffix = '',
+    this.routes = const [],
+    this.peers = const [],
   });
 
   final String name;
@@ -36,6 +87,16 @@ class TailscaleProxyStatus {
   final String controlUrl;
   final List<String> health;
   final String lastError;
+
+  /// The tailnet control actually put this node in — the account, in effect.
+  final String tailnetName;
+  final String magicDnsSuffix;
+
+  /// Subnet routes this node can use, gathered from its peers. Anything here
+  /// that is not in `100.64.0.0/10` needs a rule of its own or it never reaches
+  /// the node.
+  final List<String> routes;
+  final List<TailscalePeer> peers;
 
   bool get needsLogin => backendState == 'NeedsLogin';
 
@@ -59,6 +120,15 @@ class TailscaleProxyStatus {
       controlUrl: json['control-url'] as String? ?? '',
       health: strings(json['health']),
       lastError: json['last-error'] as String? ?? '',
+      tailnetName: json['tailnet-name'] as String? ?? '',
+      magicDnsSuffix: json['magic-dns-suffix'] as String? ?? '',
+      routes: strings(json['routes']),
+      peers: [
+        for (final peer
+            in json['peers'] is List ? json['peers'] as List : const [])
+          if (peer is Map)
+            TailscalePeer.fromJson(Map<String, Object?>.from(peer)),
+      ],
     );
   }
 
@@ -76,7 +146,11 @@ class TailscaleProxyStatus {
       other.started == started &&
       other.controlUrl == controlUrl &&
       listEquals(other.health, health) &&
-      other.lastError == lastError;
+      other.lastError == lastError &&
+      other.tailnetName == tailnetName &&
+      other.magicDnsSuffix == magicDnsSuffix &&
+      listEquals(other.routes, routes) &&
+      listEquals(other.peers, peers);
 
   @override
   int get hashCode => Object.hash(
@@ -92,6 +166,10 @@ class TailscaleProxyStatus {
     controlUrl,
     Object.hashAll(health),
     lastError,
+    tailnetName,
+    magicDnsSuffix,
+    Object.hashAll(routes),
+    Object.hashAll(peers),
   );
 }
 
@@ -105,6 +183,7 @@ class TailscaleSettings {
     this.controlUrl = '',
     this.exitNode = '',
     this.customCidrs = const [],
+    this.learnedRoutes = const [],
   });
 
   final bool enabled;
@@ -118,6 +197,10 @@ class TailscaleSettings {
   /// Home subnets to route into the tsnet node, in CIDR form.
   final List<String> customCidrs;
 
+  /// What the node reported its peers advertise, written back after a login so
+  /// the next build routes those subnets without the user typing anything.
+  final List<String> learnedRoutes;
+
   static const disabled = TailscaleSettings();
 
   TailscaleSettings copyWith({
@@ -127,6 +210,7 @@ class TailscaleSettings {
     String? controlUrl,
     String? exitNode,
     List<String>? customCidrs,
+    List<String>? learnedRoutes,
   }) {
     return TailscaleSettings(
       enabled: enabled ?? this.enabled,
@@ -135,6 +219,7 @@ class TailscaleSettings {
       controlUrl: controlUrl ?? this.controlUrl,
       exitNode: exitNode ?? this.exitNode,
       customCidrs: customCidrs ?? this.customCidrs,
+      learnedRoutes: learnedRoutes ?? this.learnedRoutes,
     );
   }
 
@@ -145,6 +230,7 @@ class TailscaleSettings {
     'control-url': controlUrl,
     'exit-node': exitNode,
     'custom-cidrs': customCidrs,
+    'learned-routes': learnedRoutes,
   };
 
   static TailscaleSettings fromJson(Map<String, Object?> json) {
@@ -159,6 +245,13 @@ class TailscaleSettings {
         for (final cidr in cidrs is List ? cidrs : const [])
           if (cidr != null) '$cidr',
       ],
+      learnedRoutes: [
+        for (final cidr
+            in json['learned-routes'] is List
+                ? json['learned-routes'] as List
+                : const [])
+          if (cidr != null) '$cidr',
+      ],
     );
   }
 
@@ -170,7 +263,8 @@ class TailscaleSettings {
       other.acceptRoutes == acceptRoutes &&
       other.controlUrl == controlUrl &&
       other.exitNode == exitNode &&
-      listEquals(other.customCidrs, customCidrs);
+      listEquals(other.customCidrs, customCidrs) &&
+      listEquals(other.learnedRoutes, learnedRoutes);
 
   @override
   int get hashCode => Object.hash(
@@ -180,6 +274,7 @@ class TailscaleSettings {
     controlUrl,
     exitNode,
     Object.hashAll(customCidrs),
+    Object.hashAll(learnedRoutes),
   );
 }
 
@@ -222,7 +317,13 @@ class TailscaleInjection {
       acceptRoutes: settings.acceptRoutes,
       controlUrl: settings.controlUrl.trim(),
       exitNode: settings.exitNode.trim(),
-      customCidrs: settings.customCidrs,
+      // Learned routes are only usable while the node accepts routes, and they
+      // are what makes a bare LAN address work over cellular without the user
+      // knowing which subnet the tailnet advertises.
+      customCidrs: {
+        ...settings.customCidrs,
+        if (settings.acceptRoutes) ...settings.learnedRoutes,
+      }.toList(),
     );
   }
 

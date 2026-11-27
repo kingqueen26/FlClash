@@ -1436,5 +1436,13 @@
   "tailscaleNotApplied": "Apply the profile to add the node to the running config.",
   "tailscaleStateDir": "State directory",
   "tailscaleOutboundOnly": "Outbound only: it reaches your tailnet, but no device can reach this phone.",
-  "tailscaleAuthPage": "Authorization page"
+  "tailscaleAuthPage": "Authorization page",
+  "tailscaleTailnet": "Tailnet",
+  "tailscaleRoutes": "Routes",
+  "@tailscaleTailnet": {
+    "description": "The tailnet this node joined, as a settings row title"
+  },
+  "@tailscaleRoutes": {
+    "description": "Subnet routes the node can use, as a settings row title"
+  }
 }

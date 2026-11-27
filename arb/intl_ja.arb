@@ -1250,5 +1250,13 @@
   "tailscaleNotApplied": "ノードを実行中の設定に追加するにはプロファイルを適用してください。",
   "tailscaleStateDir": "状態ディレクトリ",
   "tailscaleOutboundOnly": "アウトバウンド専用：tailnet へは接続できますが、他の端末からこの端末へは接続できません。",
-  "tailscaleAuthPage": "認証ページ"
+  "tailscaleAuthPage": "認証ページ",
+  "tailscaleTailnet": "テイルネット",
+  "tailscaleRoutes": "ルート",
+  "@tailscaleTailnet": {
+    "description": "The tailnet this node joined, as a settings row title"
+  },
+  "@tailscaleRoutes": {
+    "description": "Subnet routes the node can use, as a settings row title"
+  }
 }

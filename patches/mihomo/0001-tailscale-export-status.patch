@@ -1,8 +1,8 @@
 diff --git a/adapter/outbound/tailscale.go b/adapter/outbound/tailscale.go
-index 2d487da..44ba528 100644
+index 2d487da..1967cb0 100644
 --- a/adapter/outbound/tailscale.go
 +++ b/adapter/outbound/tailscale.go
-@@ -464,6 +464,121 @@ func (t *Tailscale) IsL3Protocol(metadata *C.Metadata) bool {
+@@ -464,6 +464,167 @@ func (t *Tailscale) IsL3Protocol(metadata *C.Metadata) bool {
  	return true
  }
  
@@ -21,6 +21,24 @@ index 2d487da..44ba528 100644
 +	ControlURL   string   `json:"control-url,omitempty"`
 +	Health       []string `json:"health,omitempty"`
 +	LastError    string   `json:"last-error,omitempty"`
++	// The tailnet this node actually joined, and the routes its peers publish.
++	// A host UI needs both: the name proves which account answered, and the
++	// routes are what a rule has to point at the node for a LAN address to be
++	// reachable from outside it.
++	TailnetName    string          `json:"tailnet-name,omitempty"`
++	MagicDNSSuffix string          `json:"magic-dns-suffix,omitempty"`
++	Routes         []string        `json:"routes,omitempty"`
++	Peers          []TailscalePeer `json:"peers,omitempty"`
++}
++
++// TailscalePeer is one other node in the tailnet, reduced to what decides
++// reachability: who it is, whether it is up, and which subnets it serves.
++type TailscalePeer struct {
++	Name   string   `json:"name"`
++	IP     string   `json:"ip,omitempty"`
++	Online bool     `json:"online"`
++	Exit   bool     `json:"exit,omitempty"`
++	Routes []string `json:"routes,omitempty"`
 +}
 +
 +// GetStatus answers the backend state without starting tsnet: a host that only
@@ -55,6 +73,34 @@ index 2d487da..44ba528 100644
 +	status.Health = backendStatus.Health
 +	for _, addr := range backendStatus.TailscaleIPs {
 +		status.TailscaleIPs = append(status.TailscaleIPs, addr.String())
++	}
++	status.MagicDNSSuffix = backendStatus.MagicDNSSuffix
++	if backendStatus.CurrentTailnet != nil {
++		status.TailnetName = backendStatus.CurrentTailnet.Name
++	}
++	for _, peer := range backendStatus.Peer {
++		if peer == nil {
++			continue
++		}
++		info := TailscalePeer{
++			Name:   peer.HostName,
++			Online: peer.Online,
++			Exit:   peer.ExitNode,
++		}
++		if info.Name == "" {
++			info.Name = strings.TrimSuffix(peer.DNSName, ".")
++		}
++		if len(peer.TailscaleIPs) > 0 {
++			info.IP = peer.TailscaleIPs[0].String()
++		}
++		if routes := peer.PrimaryRoutes; routes != nil {
++			for i := 0; i < routes.Len(); i++ {
++				text := routes.At(i).String()
++				info.Routes = append(info.Routes, text)
++				status.Routes = append(status.Routes, text)
++			}
++		}
++		status.Peers = append(status.Peers, info)
 +	}
 +	if self := backendStatus.Self; self != nil {
 +		if self.HostName != "" {

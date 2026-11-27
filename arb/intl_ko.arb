@@ -1250,5 +1250,13 @@
   "tailscaleNotApplied": "노드를 실행 중인 구성에 추가하려면 프로필을 적용하세요.",
   "tailscaleStateDir": "상태 디렉터리",
   "tailscaleOutboundOnly": "아웃바운드 전용: tailnet에는 연결되지만 다른 기기에서 이 휴대폰으로 접속할 수는 없습니다.",
-  "tailscaleAuthPage": "인증 페이지"
+  "tailscaleAuthPage": "인증 페이지",
+  "tailscaleTailnet": "테일넷",
+  "tailscaleRoutes": "라우트",
+  "@tailscaleTailnet": {
+    "description": "The tailnet this node joined, as a settings row title"
+  },
+  "@tailscaleRoutes": {
+    "description": "Subnet routes the node can use, as a settings row title"
+  }
 }

@@ -1250,5 +1250,13 @@
   "tailscaleNotApplied": "Aplica el perfil para añadir el nodo a la configuración en uso.",
   "tailscaleStateDir": "Directorio de estado",
   "tailscaleOutboundOnly": "Solo salida: llega a tu tailnet, pero ningún dispositivo puede llegar a este teléfono.",
-  "tailscaleAuthPage": "Página de autorización"
+  "tailscaleAuthPage": "Página de autorización",
+  "tailscaleTailnet": "Tailnet",
+  "tailscaleRoutes": "Rutas",
+  "@tailscaleTailnet": {
+    "description": "The tailnet this node joined, as a settings row title"
+  },
+  "@tailscaleRoutes": {
+    "description": "Subnet routes the node can use, as a settings row title"
+  }
 }

@@ -4382,4 +4382,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailscaleAuthPage => 'Página de autorización';
+
+  @override
+  String get tailscaleTailnet => 'Tailnet';
+
+  @override
+  String get tailscaleRoutes => 'Rutas';
 }

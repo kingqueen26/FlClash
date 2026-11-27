@@ -4081,4 +4081,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tailscaleAuthPage => '授权页面';
+
+  @override
+  String get tailscaleTailnet => '网络';
+
+  @override
+  String get tailscaleRoutes => '网段';
 }

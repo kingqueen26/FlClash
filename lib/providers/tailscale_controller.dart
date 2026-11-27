@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/models/models.dart';
@@ -7,6 +8,8 @@ import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/providers/tailscale.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -60,6 +63,10 @@ const _pollBudget = Duration(minutes: 5);
 class TailscaleController extends Notifier<TailscaleViewState> {
   Timer? _timer;
 
+  /// Set while a rebuild triggered by newly learned routes is in flight; the
+  /// rebuild itself refreshes the status, which would otherwise re-enter here.
+  bool _adoptingRoutes = false;
+
   @override
   TailscaleViewState build() {
     ref.onDispose(() => _timer?.cancel());
@@ -92,6 +99,7 @@ class TailscaleController extends Notifier<TailscaleViewState> {
           status: status,
           clearError: true,
         );
+        unawaited(_adoptRoutes(status));
         return;
       }
       if (state.phase != TailscalePhase.starting &&
@@ -108,6 +116,40 @@ class TailscaleController extends Notifier<TailscaleViewState> {
         phase: TailscalePhase.error,
         error: _describe(error),
       );
+    }
+  }
+
+  /// Writes the subnets the node's peers advertise into the settings, then
+  /// rebuilds once so the rules point those subnets at the node.
+  ///
+  /// Without this a user has to know that their home LAN is `192.168.3.0/24`
+  /// and type it in: a tailnet address answers on `100.64.0.0/10`, a LAN one
+  /// does not, and the rule has to name it before the packet leaves.
+  Future<void> _adoptRoutes(TailscaleProxyStatus status) async {
+    if (_adoptingRoutes || status.routes.isEmpty) {
+      return;
+    }
+    final learned = <String>{
+      for (final route in status.routes)
+        if (route.trim().isNotEmpty) route.trim(),
+    };
+    final settings = ref.read(tailscaleSettingsProvider);
+    if (learned.isEmpty || setEquals(learned, settings.learnedRoutes.toSet())) {
+      return;
+    }
+    _adoptingRoutes = true;
+    try {
+      await ref
+          .read(tailscaleSettingsProvider.notifier)
+          .update(
+            (current) =>
+                current.copyWith(learnedRoutes: learned.toList()..sort()),
+          );
+      await applyConfig();
+    } catch (error) {
+      commonPrint.log('Unable to adopt tailscale routes: $error');
+    } finally {
+      _adoptingRoutes = false;
     }
   }
 
@@ -190,6 +232,7 @@ class TailscaleController extends Notifier<TailscaleViewState> {
         status: result,
         clearError: true,
       );
+      unawaited(_adoptRoutes(result));
       return;
     }
     if (result.authUrl.isEmpty) {

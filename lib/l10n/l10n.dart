@@ -7619,6 +7619,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Authorization page'**
   String get tailscaleAuthPage;
+
+  /// The tailnet this node joined, as a settings row title
+  ///
+  /// In en, this message translates to:
+  /// **'Tailnet'**
+  String get tailscaleTailnet;
+
+  /// Subnet routes the node can use, as a settings row title
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get tailscaleRoutes;
 }
 
 class _AppLocalizationsDelegate

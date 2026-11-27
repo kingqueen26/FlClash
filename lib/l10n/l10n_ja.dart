@@ -4129,4 +4129,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscaleAuthPage => '認証ページ';
+
+  @override
+  String get tailscaleTailnet => 'テイルネット';
+
+  @override
+  String get tailscaleRoutes => 'ルート';
 }

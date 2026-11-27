@@ -88,6 +88,18 @@ class _TailscalePageState extends ConsumerState<TailscalePage> {
           title: Text(localizations.address),
           subtitle: Text(ips.join(', ')),
         ),
+      if (status != null && status.tailnetName.isNotEmpty)
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.dns),
+          title: Text(localizations.tailscaleTailnet),
+          subtitle: Text(status.tailnetName),
+        ),
+      if (status != null && status.routes.isNotEmpty)
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.target),
+          title: Text(localizations.tailscaleRoutes),
+          subtitle: Text(status.routes.join(', ')),
+        ),
       if (state.phase == TailscalePhase.awaitingAuth)
         ListItem(
           leading: const GlyphIcon(AppGlyphs.openExternal),

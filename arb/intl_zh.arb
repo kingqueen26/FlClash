@@ -1250,5 +1250,13 @@
   "tailscaleNotApplied": "请先应用配置，把节点加入正在运行的配置。",
   "tailscaleStateDir": "状态目录",
   "tailscaleOutboundOnly": "仅出站：可访问你的 tailnet，但其他设备无法连入这台手机。",
-  "tailscaleAuthPage": "授权页面"
+  "tailscaleAuthPage": "授权页面",
+  "tailscaleTailnet": "网络",
+  "tailscaleRoutes": "网段",
+  "@tailscaleTailnet": {
+    "description": "The tailnet this node joined, as a settings row title"
+  },
+  "@tailscaleRoutes": {
+    "description": "Subnet routes the node can use, as a settings row title"
+  }
 }

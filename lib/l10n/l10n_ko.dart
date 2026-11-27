@@ -4207,4 +4207,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tailscaleAuthPage => '인증 페이지';
+
+  @override
+  String get tailscaleTailnet => '테일넷';
+
+  @override
+  String get tailscaleRoutes => '라우트';
 }

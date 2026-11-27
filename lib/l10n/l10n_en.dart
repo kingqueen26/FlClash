@@ -4335,4 +4335,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tailscaleAuthPage => 'Authorization page';
+
+  @override
+  String get tailscaleTailnet => 'Tailnet';
+
+  @override
+  String get tailscaleRoutes => 'Routes';
 }

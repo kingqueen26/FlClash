@@ -4332,4 +4332,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailscaleAuthPage => 'Страница авторизации';
+
+  @override
+  String get tailscaleTailnet => 'Tailnet';
+
+  @override
+  String get tailscaleRoutes => 'Маршруты';
 }
